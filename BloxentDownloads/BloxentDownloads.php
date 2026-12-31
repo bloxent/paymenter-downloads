@@ -30,7 +30,7 @@ use function Livewire\on;
 #[ExtensionMeta(
     name: 'Downloads',
     description: 'Sell files with versions, keys from a list and licenses for your own programs, with a signed answer to whoever asks.',
-    version: '1.0.0',
+    version: '1.0.1',
     author: 'Bloxent by Zrzur',
     url: 'https://github.com/bloxent/paymenter-downloads',
     icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj48cGF0aCBkPSJNMzYgMTJINzJMMTAyIDQyVjEwNGExMiAxMiAwIDAgMS0xMiAxMkgzNmExMiAxMiAwIDAgMS0xMi0xMlYyNGExMiAxMiAwIDAgMSAxMi0xMloiIGZpbGw9IiM4RTg3RTAiLz48cGF0aCBkPSJNNzIgMTJMMTAyIDQySDgyYTEwIDEwIDAgMCAxLTEwLTEwWiIgZmlsbD0iIzU3NTE5OSIvPjxwYXRoIGQ9Ik02MyA1MlY5ME00NiA3NUw2MyA5Mkw4MCA3NSIgc3Ryb2tlPSIjRjJBQjYyIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
