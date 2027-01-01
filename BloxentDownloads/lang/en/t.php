@@ -18,4 +18,6 @@ return [
     'leave' => 'Take off',
     'leave_sure' => 'Take this machine off? Its place becomes empty for another one.',
     'left' => 'The machine is off.',
+    'yours' => 'This copy is made for you and carries your name.',
+    'later' => 'This file cannot be loaded right now. Please try again later.',
 ];

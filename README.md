@@ -8,6 +8,7 @@ Sell files, keys and licenses for your own programs. By Bloxent, part of Zrzur.
 
 - **Files with versions.** Maps, packs, plugins, tools. People see what is new, load the version they need and can check it with its SHA-256.
 - **For whom.** You choose the products a file comes with, whether new versions are included for good or for so many days, and whether it stays after the service ends.
+- **A copy for each buyer.** Zip and jar files and texts can carry the name of the buyer and a mark of their own. When a file turns up somewhere else, the shop tells you whose copy it was.
 - **Keys from a list.** Put in one key on each line. Everybody gets one for each piece they bought, at the moment they pay. Runs a list out, the menu tells you, and who waited gets theirs as soon as you put in more.
 - **Licenses we make**, for so many machines at once. Your program asks the shop, and the answer is signed: nobody in between can say yes in your name.
 - **Letters** when something is ready and, if you send them, when there is a new version.
@@ -28,6 +29,12 @@ The newest version, all older ones, and the keys that belong to them.
 Each file knows which products it comes with. Buyers hear of a new version.
 
 ![The list of files](art/files.webp)
+
+### Whose copy is this?
+
+Put in a file that turned up somewhere else, and see who loaded it.
+
+![The form that looks for the mark in a file](art/whose.webp)
 
 ### Two kinds of keys
 
@@ -79,6 +86,8 @@ $may = $body && $body['valid'] && $body['nonce'] === $nonce;
 
 ## Good to know
 
+- Marks: `%%BUYER%%`, `%%ORDER%%`, `%%DATE%%`, `%%MARK%%` and `%%SHOP%%` are filled in inside every text of a file. Your own file stays as it is. Other kinds of files, and zips over 500 MB, go out without a mark, and the list says so. Somebody who knows what to look for can take a mark out.
+- Customers read on their page that the copy carries their name.
 - A service that is suspended has no downloads and its licenses say no. When it goes on, everything is back, with the same keys.
 - What was never paid, or was paid back, is not kept after the end.
 - A key from a list belongs to somebody else's shop or game. Blocking it here does not stop it there.

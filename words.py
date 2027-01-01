@@ -19,6 +19,8 @@ W = {
 'leave': ('Take off', 'إزالة', 'Abmelden', 'Quitar', 'Retirer', 'Отвязать', '移除'),
 'leave_sure': ('Take this machine off? Its place becomes empty for another one.', 'إزالة هذا الجهاز؟ سيصبح مكانه متاحاً لجهاز آخر.', 'Dieses Gerät abmelden? Sein Platz wird für ein anderes frei.', '¿Quitar este equipo? Su sitio quedará libre para otro.', 'Retirer cette machine ? Sa place se libère pour une autre.', 'Отвязать это устройство? Место освободится для другого.', '移除此设备？其名额可供其他设备使用。'),
 'left': ('The machine is off.', 'تمت إزالة الجهاز.', 'Das Gerät ist abgemeldet.', 'El equipo se quitó.', 'La machine est retirée.', 'Устройство отвязано.', '设备已移除。'),
+'yours': ('This copy is made for you and carries your name.', 'هذه النسخة مُعدّة لك وتحمل اسمك.', 'Diese Kopie wird für dich gemacht und trägt deinen Namen.', 'Esta copia se hace para ti y lleva tu nombre.', 'Cette copie est faite pour toi et porte ton nom.', 'Эта копия создаётся для вас и содержит ваше имя.', '此副本专为您制作，并包含您的名字。'),
+'later': ('This file cannot be loaded right now. Please try again later.', 'لا يمكن تنزيل هذا الملف الآن. حاول لاحقاً.', 'Diese Datei lässt sich gerade nicht laden. Bitte versuche es später wieder.', 'Este archivo no se puede descargar ahora. Inténtalo más tarde.', 'Ce fichier ne peut pas être téléchargé pour le moment. Réessaie plus tard.', 'Сейчас этот файл нельзя загрузить. Попробуйте позже.', '暂时无法下载此文件，请稍后再试。'),
 }
 here = os.path.dirname(os.path.abspath(__file__)) + '/BloxentDownloads/lang/'
 for at, l in enumerate(L):

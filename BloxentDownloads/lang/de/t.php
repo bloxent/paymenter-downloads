@@ -18,4 +18,6 @@ return [
     'leave' => 'Abmelden',
     'leave_sure' => 'Dieses Gerät abmelden? Sein Platz wird für ein anderes frei.',
     'left' => 'Das Gerät ist abgemeldet.',
+    'yours' => 'Diese Kopie wird für dich gemacht und trägt deinen Namen.',
+    'later' => 'Diese Datei lässt sich gerade nicht laden. Bitte versuche es später wieder.',
 ];

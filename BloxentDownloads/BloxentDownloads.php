@@ -22,15 +22,17 @@ use Livewire\Livewire;
 use Paymenter\Extensions\Others\BloxentDownloads\Livewire\Mine;
 use Paymenter\Extensions\Others\BloxentDownloads\Models\File;
 use Paymenter\Extensions\Others\BloxentDownloads\Models\Key;
+use Paymenter\Extensions\Others\BloxentDownloads\Models\Mark;
 use Paymenter\Extensions\Others\BloxentDownloads\Models\Set;
 use Paymenter\Extensions\Others\BloxentDownloads\Models\Version;
+use Throwable;
 
 use function Livewire\on;
 
 #[ExtensionMeta(
     name: 'Downloads',
-    description: 'Sell files with versions, keys from a list and licenses for your own programs, with a signed answer to whoever asks.',
-    version: '1.0.1',
+    description: 'Sell files with versions and the name of the buyer inside, keys from a list and licenses for your own programs, with a signed answer to whoever asks.',
+    version: '1.1.0',
     author: 'Bloxent by Zrzur',
     url: 'https://github.com/bloxent/paymenter-downloads',
     icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj48cGF0aCBkPSJNMzYgMTJINzJMMTAyIDQyVjEwNGExMiAxMiAwIDAgMS0xMiAxMkgzNmExMiAxMiAwIDAgMS0xMi0xMlYyNGExMiAxMiAwIDAgMSAxMi0xMloiIGZpbGw9IiM4RTg3RTAiLz48cGF0aCBkPSJNNzIgMTJMMTAyIDQySDgyYTEwIDEwIDAgMCAxLTEwLTEwWiIgZmlsbD0iIzU3NTE5OSIvPjxwYXRoIGQ9Ik02MyA1MlY5ME00NiA3NUw2MyA5Mkw4MCA3NSIgc3Ryb2tlPSIjRjJBQjYyIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
@@ -61,12 +63,18 @@ class BloxentDownloads extends Extension
             Route::get('/account/downloads', Mine::class)->name('bxdownloads.mine');
             Route::get('/account/downloads/{version}', function (Request $request, Version $version) {
                 abort_unless(Shelf::may($request->user(), $version) && Storage::disk('local')->exists($version->path), 404);
+                try {
+                    $path = Marks::copy($request->user(), $version);
+                } catch (Throwable $e) {
+                    report($e);
+                    abort(503, __('bxdownloads::t.later'));
+                }
                 Shelf::loaded($request->user(), $version);
 
-                return response()->download(Storage::disk('local')->path($version->path), $version->called, ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
-            })->whereNumber('version')->name('bxdownloads.load');
+                return response()->download($path, $version->called, ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
+            })->whereNumber('version')->middleware('throttle:60,1,bxdownloads-load')->name('bxdownloads.load');
         });
-        Route::middleware('throttle:'.max(1, (int) ($this->config('asks') ?: 60)).',1')->post('/api/licenses/check', License::class)->name('bxdownloads.check');
+        Route::middleware('throttle:'.max(1, (int) ($this->config('asks') ?: 60)).',1,bxdownloads-check')->post('/api/licenses/check', License::class)->name('bxdownloads.check');
 
         Event::listen('navigation.dashboard', fn (): ?array => ($this->config('menu') ?? true) && Auth::check() && $this->has(Auth::user()) ? ['name' => __('bxdownloads::t.menu'), 'route' => 'bxdownloads.mine', 'icon' => 'ri-download-2', 'priority' => 25] : null);
         // At the end of the page of a service, in every theme.
@@ -86,12 +94,14 @@ class BloxentDownloads extends Extension
             }
         });
         if (app()->runningInConsole()) {
+            Schedule::call(fn () => Marks::sweep())->name('bxdownloads-sweep')->hourly()->withoutOverlapping(30)->onOneServer();
             Schedule::call(fn () => Keys::rest())->name('bxdownloads-rest')->everyFifteenMinutes()->withoutOverlapping(30)->onOneServer();
         }
 
-        Event::listen('bxguard.data', fn (User $user): array => ['downloads' => ['keys' => Key::where('user_id', $user->id)->with('set')->get()->map(fn (Key $one): array => ['of' => $one->set->name, 'given' => $one->given_at?->toIso8601String(), 'opened' => $one->seen_at?->toIso8601String()])->all(), 'loaded' => DB::table('ext_bloxent_downloads_loads')->where('user_id', $user->id)->count()]]);
+        Event::listen('bxguard.data', fn (User $user): array => ['downloads' => ['keys' => Key::where('user_id', $user->id)->with('set')->get()->map(fn (Key $one): array => ['of' => $one->set->name, 'given' => $one->given_at?->toIso8601String(), 'opened' => $one->seen_at?->toIso8601String()])->all(), 'loaded' => DB::table('ext_bloxent_downloads_loads')->where('user_id', $user->id)->count(), 'copies made for you' => Mark::where('user_id', $user->id)->get(['what', 'created_at'])->toArray()]]);
         Event::listen('bxguard.forget', function (User $user): void {
             Key::where('user_id', $user->id)->update(['user_id' => null, 'state' => 'blocked']);
+            Mark::where('user_id', $user->id)->update(['user_id' => null, 'service_id' => null]);
             DB::table('ext_bloxent_downloads_loads')->where('user_id', $user->id)->update(['user_id' => null]);
         });
     }

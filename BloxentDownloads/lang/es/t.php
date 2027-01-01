@@ -18,4 +18,6 @@ return [
     'leave' => 'Quitar',
     'leave_sure' => '¿Quitar este equipo? Su sitio quedará libre para otro.',
     'left' => 'El equipo se quitó.',
+    'yours' => 'Esta copia se hace para ti y lleva tu nombre.',
+    'later' => 'Este archivo no se puede descargar ahora. Inténtalo más tarde.',
 ];

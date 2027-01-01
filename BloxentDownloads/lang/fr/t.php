@@ -18,4 +18,6 @@ return [
     'leave' => 'Retirer',
     'leave_sure' => 'Retirer cette machine ? Sa place se libère pour une autre.',
     'left' => 'La machine est retirée.',
+    'yours' => 'Cette copie est faite pour toi et porte ton nom.',
+    'later' => 'Ce fichier ne peut pas être téléchargé pour le moment. Réessaie plus tard.',
 ];

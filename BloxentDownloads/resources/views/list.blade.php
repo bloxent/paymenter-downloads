@@ -5,12 +5,14 @@
             <li class="bx-stack" style="gap: .6rem" wire:key="file-{{ $file->id }}">
                 <div class="bx-row is-apart"><div class="bx-stack" style="gap: .15rem"><p style="font-weight: 600">{{ $file->name }}</p><p class="bx-quiet"><bdi>{{ $new->name }}</bdi> · <bdi>{{ $new->large() }}</bdi> · {{ $new->created_at->isoFormat('LL') }}</p></div>
                     <a class="bx-link" href="{{ route('bxdownloads.load', $new) }}" download>{{ __('bxdownloads::t.load') }}</a></div>
+                @if (! \Paymenter\Extensions\Others\BloxentDownloads\Marks::why($new->setRelation('file', $file))) <p class="bx-quiet">{{ __('bxdownloads::t.yours') }}</p> @endif
                 @if ($file->about) <p style="white-space: pre-line; overflow-wrap: anywhere">{{ $file->about }}</p> @endif
                 <details><summary>{{ __('bxdownloads::t.versions') }}</summary>
                     <ul class="bx-list" style="margin-top: .75rem">@foreach ($file->versions as $one)
                         <li class="bx-stack" style="gap: .25rem" wire:key="version-{{ $one->id }}"><div class="bx-row is-apart"><bdi style="font-weight: 600">{{ $one->name }}</bdi><a class="bx-link" href="{{ route('bxdownloads.load', $one) }}" download>{{ __('bxdownloads::t.load') }}</a></div>
                             @if ($one->notes) <p style="white-space: pre-line; overflow-wrap: anywhere">{{ $one->notes }}</p> @endif
-                            <p class="bx-quiet" dir="ltr" style="overflow-wrap: anywhere">SHA-256 {{ $one->sha256 }}</p></li>
+                            {{-- A copy with a name in it has another sum. --}}
+                            @if (\Paymenter\Extensions\Others\BloxentDownloads\Marks::why($one->setRelation('file', $file))) <p class="bx-quiet" dir="ltr" style="overflow-wrap: anywhere">SHA-256 {{ $one->sha256 }}</p> @endif</li>
                     @endforeach</ul></details>
             </li>
         @endforeach</ul></section>

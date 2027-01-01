@@ -10,9 +10,11 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Paymenter\Extensions\Others\BloxentDownloads\Marks;
 use Paymenter\Extensions\Others\BloxentDownloads\Models\File;
 
 class FileResource extends Resource
@@ -38,6 +40,8 @@ class FileResource extends Resource
             TextInput::make('updates_days')->label('New versions for so many days after buying')->integer()->minValue(0)->placeholder('Always')->helperText('Empty: as long as the service is active.'),
             Toggle::make('keeps')->label('Stays after the service ends')->default(true)->helperText('With the versions of that time, when it was paid for and not paid back.'),
             Toggle::make('is_on')->label('Can be loaded')->default(true),
+            Toggle::make('marks')->label('A copy for each buyer')->live()->helperText('Each copy carries the name of the buyer and a mark of its own. For zip and jar files up to 500 MB, and for texts. Jars with a signature lose it where a file in them is changed.'),
+            Textarea::make('mark_text')->label('The note in it, '.Marks::NOTE)->rows(6)->maxLength(3000)->placeholder(Marks::TEXT)->visible(fn (Get $get): bool => (bool) $get('marks'))->helperText('%%BUYER%%, %%ORDER%%, %%DATE%%, %%MARK%% and %%SHOP%% are filled in, here and in every text of the file itself.'),
         ]);
     }
 
@@ -48,6 +52,9 @@ class FileResource extends Resource
                 TextColumn::make('name')->label('File')->searchable(),
                 TextColumn::make('version')->label('Newest version')->state(fn (File $record): ?string => $record->versions->first()?->name)->placeholder('Put one in under Versions')->description(fn (File $record): ?string => $record->versions->first()?->large()),
                 TextColumn::make('products')->label('Comes with')->state(fn (File $record): string => Product::whereIn('id', $record->products ?? [])->pluck('name')->join(', ') ?: 'No product yet')->wrap(),
+                TextColumn::make('marks')->label('Buyer inside')->state(fn (File $record): string => match ($record->marks && ($new = $record->versions->first()) ? Marks::why($new->setRelation('file', $record)) : 'off') {
+                    null => 'Name and mark', 'kind' => 'Not in this kind of file', 'large' => 'Too large for it', default => 'No'
+                }),
                 TextColumn::make('loads')->label('Loaded')->state(fn (File $record): int => (int) $record->versions->sum('loads')),
                 TextColumn::make('is_on')->label('State')->formatStateUsing(fn (bool $state): string => $state ? 'On' : 'Off'),
             ])
